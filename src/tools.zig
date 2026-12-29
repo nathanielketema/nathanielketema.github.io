@@ -30,10 +30,11 @@ const usage =
     \\Usage: zig build tools -- <tool> arg
     \\
     \\Tools:
-    \\  touch       Creates new draft
-    \\  publish     Stamps todays date and moves draft to posts.
-    \\  dev         Serves zig-out/www/ locally.
-    \\  spell       Copies a prompt for spell checking
+    \\
+    \\- touch         Creates new draft
+    \\- publish       Stamps todays date and moves draft to posts.
+    \\- dev           Serves zig-out/www/ locally.
+    \\- spell         Copies a prompt for spell checking
 ;
 
 pub fn main(init: std.process.Init) !void {
@@ -43,8 +44,18 @@ pub fn main(init: std.process.Init) !void {
     var args = init.minimal.args.iterate();
     _ = args.skip(); // Skip executable
 
-    const pick = args.next() orelse fatal("{s}\n", .{usage});
-    const tool = if (tools.get(pick)) |tl| tl else fatal("{s}\n", .{usage});
+    const pick = args.next() orelse {
+        std.debug.print("{s}\n", .{usage});
+        return;
+    };
+
+    const tool = if (tools.get(pick)) |tl| tl else {
+        if (std.mem.eql(u8, pick, "--help")) {
+            std.debug.print("{s}\n", .{usage});
+            return;
+        }
+        fatal("{s}\n", .{usage});
+    };
 
     switch (tool) {
         .touch => {
